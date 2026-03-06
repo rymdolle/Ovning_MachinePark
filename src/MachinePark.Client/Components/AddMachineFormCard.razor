@@ -1,0 +1,39 @@
+<div class="card shadow-sm mb-4">
+    <div class="card-body">
+        <h5 class="card-title mb-3">
+            <i class="bi bi-plus-circle-fill me-2"></i>Add New Machine
+        </h5>
+        <EditForm Model="@_form" OnValidSubmit="HandleValidSubmit">
+            <DataAnnotationsValidator />
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label for="machineName" class="form-label fw-semibold">Machine Name</label>
+                    <InputText @bind-Value="_form.Name"
+                               id="machineName"
+                               class="form-control"
+                               placeholder="Enter machine name" />
+                    <ValidationMessage For="@(() => _form.Name)" class="text-danger small mt-1" />
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="bi bi-check-lg me-2"></i>Add Machine
+                    </button>
+                </div>
+            </div>
+        </EditForm>
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public EventCallback<string> OnAddMachine { get; set; }
+
+    private AddMachineForm _form = new();
+
+    private async Task HandleValidSubmit()
+    {
+        await OnAddMachine.InvokeAsync(_form.Name);
+        _form = new();
+    }
+}
+

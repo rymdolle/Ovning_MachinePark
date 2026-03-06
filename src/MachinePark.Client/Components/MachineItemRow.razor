@@ -1,0 +1,29 @@
+<tr>
+    <td>
+        <div class="machine-name fw-bold">@Item.Name</div>
+        <div class="machine-id<">@Item.Id</div>
+    </td>
+    <td>
+        <span class="badge @(Item.IsOnline ? "bg-success" : "bg-secondary")">@Item.Status</span>
+        <div class="small text-muted mt-1"></div>
+    </td>
+    <td>@Item.LastData</td>
+    <td>@(Item.LastUpdated?.ToString() ?? "N/A")</td>
+    <td>
+        <div class="btn-group btn-group-sm" role="group">
+            <button type="button"
+                    class="btn @(Item.IsOnline ? "btn-outline-danger" : "btn-outline-success")"
+                    title="@(Item.IsOnline ? "Stop" : "Start")">
+                <i class="bi bi-power"></i> @(Item.IsOnline ? "Stop" : "Start")
+            </button>
+            <button type="button" class="btn btn-outline-danger" title="Delete machine">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+    </td>
+</tr>
+
+@code {
+    [Parameter]
+    public MachineModel Item { get; set; } = default!;
+}

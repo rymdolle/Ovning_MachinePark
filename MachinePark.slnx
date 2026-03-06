@@ -1,0 +1,8 @@
+<Solution>
+  <Project Path="src/MachinePark.Api/MachinePark.Api.csproj" />
+  <Project Path="src/MachinePark.Application/MachinePark.Application.csproj" />
+  <Project Path="src/MachinePark.Domain/MachinePark.Domain.csproj" />
+  <Project Path="src/MachinePark.Infrastructure/MachinePark.Infrastructure.csproj" />
+  <Project Path="src/MachinePark.Client/MachinePark.Client.csproj" />
+  <Project Path="src/MachinePark.Host/MachinePark.Host.csproj" />
+</Solution>

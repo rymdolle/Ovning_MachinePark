@@ -1,0 +1,6 @@
+@HostAddress = http://localhost:5003
+
+GET {{HostAddress}}/api/machines
+Accept: application/json
+
+###

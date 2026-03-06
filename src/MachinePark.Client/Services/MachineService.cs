@@ -5,7 +5,24 @@ namespace MachinePark.Client.Services;
 
 public class MachineService : IMachineService
 {
-    private List<MachineDto> _machines = [];
+    private readonly List<MachineDto> _machines = [
+        new()
+        {
+            Id = Guid.NewGuid(),
+            Name = "Machine 1",
+        },
+        new()
+        {
+            Id = Guid.NewGuid(),
+            Name = "Machine 2",
+        },
+        new()
+        {
+            Id = Guid.NewGuid(),
+            Name = "Machine 2",
+        },
+
+    ];
 
     public List<MachineDto> GetAll()
     {

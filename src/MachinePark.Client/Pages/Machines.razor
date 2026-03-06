@@ -1,0 +1,29 @@
+@page "/Machines"
+@using MachinePark.Application.Services
+@inject IMachineService MachineService
+
+<PageTitle>Machines</PageTitle>
+<h3>List of Machines</h3>
+
+<div>
+    <table class="table">
+        <thead>
+        <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Status</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        @foreach (var item in MachineService.GetAll())
+        {
+        <tr>
+            <MachineItem Name="@item.Name"></MachineItem>
+        </tr>
+        }
+        </tbody>
+    </table>
+</div>
+
+@code {
+}

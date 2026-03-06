@@ -1,40 +1,49 @@
 using MachinePark.Application.Dto;
 using MachinePark.Application.Services;
-using MachinePark.Domain.Entities;
 
 namespace MachinePark.Client.Services;
 
 public class MachineService : IMachineService
 {
-    private List<Machine> _machines = [];
+    private List<MachineDto> _machines = [];
 
     public List<MachineDto> GetAll()
     {
-        throw new NotImplementedException();
+        return _machines;
     }
 
-    public void AddMachine()
+    public void AddMachine(string name)
     {
-        throw new NotImplementedException();
+        _machines.Add(new MachineDto
+        {
+            Id = Guid.NewGuid(),
+            Name = name,
+        });
     }
 
     public void RemoveMachine(Guid id)
     {
-        throw new NotImplementedException();
+        _machines.RemoveAll(m => m.Id == id);
     }
 
     public void StartMachine(Guid id)
     {
-        throw new NotImplementedException();
+        var machine = _machines.Find(s => s.Id == id);
+        machine?.IsOnline = true;
     }
 
     public void StopMachine(Guid id)
     {
-        throw new NotImplementedException();
+        var machine = _machines.Find(s => s.Id == id);
+        machine?.IsOnline = false;
     }
 
-    public void UpdateMachineData(Guid id, MachineDto data)
+    public void UpdateMachineData(Guid id, string data)
     {
-        throw new NotImplementedException();
+        var machine = _machines.Find(s => s.Id == id);
+        if (machine is null || !machine.IsOnline) return;
+
+        machine.LastData = data;
+        machine.LastUpdated = DateTime.Now;
     }
 }

@@ -1,5 +1,5 @@
 .navbar {
-    background: linear-gradient(90deg, rgb(5, 39, 103) 0%, #3a0647 100%);
+    background: linear-gradient(90deg, #2c3e50 0%, #3498db 100%);
     padding: 0;
     min-height: 4rem;
 }
@@ -113,7 +113,7 @@
         top: 4rem;
         left: 0;
         right: 0;
-        background: linear-gradient(180deg, rgb(5, 39, 103) 0%, #3a0647 100%);
+        background: linear-gradient(180deg, #2c3e50 0%, #3498db 100%);
         flex-direction: column;
         align-items: stretch;
         padding: 1rem 0;

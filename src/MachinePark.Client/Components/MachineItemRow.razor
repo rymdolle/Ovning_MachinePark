@@ -1,3 +1,5 @@
+@using MachinePark.Client.Services
+@inject MachineService MachineService
 <tr>
     <td>
         <div class="machine-name fw-bold">@Item.Name</div>
@@ -12,11 +14,15 @@
     <td>
         <div class="btn-group btn-group-sm" role="group">
             <button type="button"
+                    @onclick="ToggleMachine"
                     class="btn @(Item.IsOnline ? "btn-outline-danger" : "btn-outline-success")"
                     title="@(Item.IsOnline ? "Stop" : "Start")">
                 <i class="bi bi-power"></i> @(Item.IsOnline ? "Stop" : "Start")
             </button>
-            <button type="button" class="btn btn-outline-danger" title="Delete machine">
+            <button type="button"
+                    @onclick="RemoveMachine"
+                    class="btn btn-outline-danger"
+                    title="Delete machine">
                 <i class="bi bi-trash"></i>
             </button>
         </div>
@@ -26,4 +32,15 @@
 @code {
     [Parameter]
     public MachineModel Item { get; set; } = default!;
+
+    private void ToggleMachine()
+    {
+        Item.IsOnline = !Item.IsOnline;
+    }
+
+    private void RemoveMachine()
+    {
+        MachineService.RemoveMachine(Item.Id);
+    }
+
 }

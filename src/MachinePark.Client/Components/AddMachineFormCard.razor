@@ -5,21 +5,17 @@
         </h5>
         <EditForm Model="@_form" OnValidSubmit="HandleValidSubmit">
             <DataAnnotationsValidator />
-            <div class="row g-3">
-                <div class="col-md-8">
-                    <label for="machineName" class="form-label fw-semibold">Machine Name</label>
-                    <InputText @bind-Value="_form.Name"
-                               id="machineName"
-                               class="form-control"
-                               placeholder="Enter machine name" />
-                    <ValidationMessage For="@(() => _form.Name)" class="text-danger small mt-1" />
-                </div>
-                <div class="col-md-4 d-flex align-items-end">
-                    <button type="submit" class="btn btn-success w-100">
-                        <i class="bi bi-check-lg me-2"></i>Add Machine
-                    </button>
-                </div>
+            <label for="machineName" class="form-label fw-semibold d-block mb-2">Machine Name</label>
+            <div class="input-group input-group-lg">
+                <InputText @bind-Value="_form.Name"
+                           id="machineName"
+                           class="form-control"
+                           placeholder="Enter machine name" />
+                <button type="submit" class="btn btn-success">
+                    <i class="bi bi-check-lg me-2"></i>Add
+                </button>
             </div>
+            <ValidationMessage For="@(() => _form.Name)" class="text-danger small d-block mt-2" />
         </EditForm>
     </div>
 </div>
@@ -36,4 +32,3 @@
         _form = new();
     }
 }
-

@@ -2,16 +2,15 @@
 @inject MachineService MachineService
 <tr>
     <td>
-        <div class="machine-name fw-bold">@Item.Name</div>
-        <div class="machine-id<">@Item.Id</div>
+        <div class="fw-bold">@Item.Name</div>
+        <div class="small text-muted font-monospace">@Item.Id</div>
     </td>
     <td>
         <span class="badge @(Item.IsOnline ? "bg-success" : "bg-secondary")">@Item.Status</span>
-        <div class="small text-muted mt-1"></div>
     </td>
-    <td>@Item.LastData</td>
-    <td>@(Item.LastUpdated?.ToString() ?? "N/A")</td>
-    <td>
+    <td class="d-none d-md-table-cell">@Item.LastData</td>
+    <td class="d-none d-lg-table-cell">@(Item.LastUpdated?.ToString() ?? "N/A")</td>
+    <td class="text-end">
         <div class="btn-group btn-group-sm" role="group">
             <button type="button"
                     @onclick="ToggleMachine"
@@ -21,7 +20,7 @@
             </button>
             <button type="button"
                     @onclick="RemoveMachine"
-                    class="btn btn-outline-danger"
+                    class="btn btn-danger"
                     title="Delete machine">
                 <i class="bi bi-trash"></i>
             </button>

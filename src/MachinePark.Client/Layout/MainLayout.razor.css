@@ -15,8 +15,32 @@ header {
 
 main {
     flex: 1;
+    background: #f4f6f9;
+    padding: 0 0 2rem;
 }
 
+.layout-content {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 0;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    padding: 1.25rem;
+}
+
+@media (min-width: 1201px) {
+    .layout-content {
+        border-bottom-radius: 12px;
+    }
+}
+
+@media (min-width: 768px) {
+    .layout-content {
+        padding: 1.75rem;
+    }
+}
 
 #blazor-error-ui {
     color-scheme: light only;

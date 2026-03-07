@@ -1,26 +1,40 @@
 ﻿<nav class="navbar">
     <div class="container-fluid">
-        <a class="navbar-brand" href="">
+        <a class="navbar-brand" href="" @onclick="CloseMenu">
             <i class="bi bi-nav bi-robot"></i>
             MachinePark
         </a>
 
-        <button class="navbar-toggler" type="button" onclick="document.querySelector('.navbar-menu').classList.toggle('show')">
+        <button class="navbar-toggler" type="button" @onclick="ToggleMenu">
             <span class="navbar-toggler-icon"></span>
         </button>
 
-        <div class="navbar-menu">
+        <div class="navbar-menu @(_isMenuOpen ? "show" : string.Empty)">
             <div class="nav-item">
-                <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
+                <NavLink class="nav-link" href="" Match="NavLinkMatch.All" @onclick="CloseMenu">
                     <i class="bi bi-nav bi-house-door"></i> Dashboard
                 </NavLink>
             </div>
 
             <div class="nav-item">
-                <NavLink class="nav-link" href="machines">
+                <NavLink class="nav-link" href="machines" @onclick="CloseMenu">
                     <i class="bi bi-nav bi-robot"></i> Machines
                 </NavLink>
             </div>
         </div>
     </div>
 </nav>
+
+@code {
+    private bool _isMenuOpen;
+
+    private void ToggleMenu()
+    {
+        _isMenuOpen = !_isMenuOpen;
+    }
+
+    private void CloseMenu()
+    {
+        _isMenuOpen = false;
+    }
+}

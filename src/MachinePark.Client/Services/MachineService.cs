@@ -21,7 +21,7 @@ public class MachineService
         new()
         {
             Id = Guid.NewGuid(),
-            Name = "Machine 2",
+            Name = "Machine 3",
             IsOnline = true,
         },
 

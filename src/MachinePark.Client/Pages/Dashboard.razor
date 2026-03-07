@@ -1,0 +1,65 @@
+﻿@page "/"
+@using MachinePark.Client.Services
+@inject MachineService MachineService
+@implements IDisposable
+
+<PageTitle>Dashboard</PageTitle>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="mb-0">Dashboard</h3>
+</div>
+
+<!-- Statistics Cards Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <StatCard Title="Total Machines"
+                  Value="@_machines.Count.ToString()"
+                  IconClass="bi-robot"
+                  IconColorClass="text-primary" />
+    </div>
+
+    <div class="col-md-4">
+        <StatCard Title="Online"
+                  Value="@_machines.Count(m => m.IsOnline).ToString()"
+                  IconClass="bi-check-circle-fill"
+                  IconColorClass="text-success"
+                  TextColorClass="text-success" />
+    </div>
+
+    <div class="col-md-4">
+        <StatCard Title="Offline"
+                  Value="@_machines.Count(m => !m.IsOnline).ToString()"
+                  IconClass="bi-x-circle-fill"
+                  IconColorClass="text-secondary"
+                  TextColorClass="text-secondary" />
+    </div>
+
+</div>
+
+<!-- Widgets Grid -->
+<div class="row g-3">
+    <!-- Machine List Widget -->
+    <div class="col-lg-8">
+        <MachinesOverviewWidget Machines="@_machines" MaxItems="5" />
+    </div>
+
+    <!-- Placeholder for Additional Widgets -->
+    <div class="col-lg-4">
+        <RecentActivityWidget />
+    </div>
+</div>
+
+@code {
+    private List<MachineModel> _machines = [];
+
+    protected override void OnInitialized()
+    {
+        _machines = MachineService.GetAll();
+        MachineService.OnChange += StateHasChanged;
+    }
+
+    public void Dispose()
+    {
+        MachineService.OnChange -= StateHasChanged;
+    }
+}

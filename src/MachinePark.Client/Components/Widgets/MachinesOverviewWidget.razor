@@ -1,0 +1,56 @@
+<div class="card shadow-sm">
+    <div class="card-header bg-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="bi bi-list-ul me-2"></i>Machines Overview
+        </h5>
+        <a href="/machines" class="btn btn-sm btn-outline-primary">View All</a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Status</th>
+                        <th scope="col">Last Updated</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Machines.Any())
+                    {
+                        @foreach (var machine in Machines.Take(MaxItems))
+                        {
+                            <tr>
+                                <td>
+                                    <i class="bi bi-robot me-2"></i>@machine.Name
+                                </td>
+                                <td>
+                                    <span class="badge @(machine.IsOnline ? "bg-success" : "bg-secondary")">
+                                        @machine.Status
+                                    </span>
+                                </td>
+                                <td class="text-muted">
+                                    @(machine.LastUpdated.HasValue ? machine.LastUpdated.Value.ToString("g") : "N/A")
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3" class="text-center text-muted py-4">
+                                No machines available
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public List<MachineModel> Machines { get; set; } = new();
+    [Parameter] public int MaxItems { get; set; } = 5;
+}
+

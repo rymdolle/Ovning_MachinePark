@@ -1,0 +1,22 @@
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h6 class="text-muted mb-1">@Title</h6>
+                <h2 class="mb-0 @TextColorClass">@Value</h2>
+            </div>
+            <div class="@IconColorClass">
+                <i class="bi @IconClass" style="font-size: 2rem;"></i>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string Value { get; set; } = string.Empty;
+    [Parameter] public string IconClass { get; set; } = string.Empty;
+    [Parameter] public string IconColorClass { get; set; } = "text-primary";
+    [Parameter] public string TextColorClass { get; set; } = string.Empty;
+}
+

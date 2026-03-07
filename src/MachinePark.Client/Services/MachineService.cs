@@ -1,15 +1,17 @@
-using MachinePark.Application.Dto;
-using MachinePark.Application.Services;
+using MachinePark.Client.Models;
 
 namespace MachinePark.Client.Services;
 
-public class MachineService : IMachineService
+public class MachineService
 {
-    private readonly List<MachineDto> _machines = [
+    public event Action? OnChange;
+
+    private readonly List<MachineModel> _machines = [
         new()
         {
             Id = Guid.NewGuid(),
             Name = "Machine 1",
+            IsOnline =  false,
         },
         new()
         {
@@ -20,27 +22,30 @@ public class MachineService : IMachineService
         {
             Id = Guid.NewGuid(),
             Name = "Machine 2",
+            IsOnline = true,
         },
 
     ];
 
-    public List<MachineDto> GetAll()
+    public List<MachineModel> GetAll()
     {
         return _machines;
     }
 
-    public void AddMachine(string name)
+    public void AddMachine(MachineModel machine)
     {
-        _machines.Add(new MachineDto
+        _machines.Add(new MachineModel
         {
             Id = Guid.NewGuid(),
-            Name = name,
+            Name = machine.Name,
         });
+        OnChange?.Invoke();
     }
 
     public void RemoveMachine(Guid id)
     {
         _machines.RemoveAll(m => m.Id == id);
+        OnChange?.Invoke();
     }
 
     public void StartMachine(Guid id)

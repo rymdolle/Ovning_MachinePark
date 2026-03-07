@@ -1,11 +1,11 @@
-using MachinePark.Application.Dto;
+using MachinePark.Domain.Entities;
 
 namespace MachinePark.Application.Services;
 
 public interface IMachineService
 {
-    List<MachineDto> GetAll();
-    void AddMachine(string Name);
+    List<Machine> GetAll();
+    void AddMachine(Machine machine);
     void RemoveMachine(Guid id);
     void StartMachine(Guid id);
     void StopMachine(Guid id);

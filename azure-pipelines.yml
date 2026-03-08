@@ -24,6 +24,10 @@ stages:
       inputs:
         command: 'restore'
         projects: '$(solution)'
+    - task: FileTransform@2
+      inputs:
+        folderPath: '$(Build.SourcesDirectory)/src/MachinePark.Client/wwwroot'
+        jsonTargetFiles: 'appsettings.json'
     - task: DotNetCoreCLI@2
       displayName: 'Build'
       inputs:

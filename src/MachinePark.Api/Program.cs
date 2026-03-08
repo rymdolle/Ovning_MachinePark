@@ -24,7 +24,10 @@ builder.Services.AddCors(options =>
             .GetSection("Cors:AllowedOrigins")
             .Get<string[]>() ?? [];
 
-        policyBuilder.WithOrigins(allowedOrigins);
+        policyBuilder
+            .WithOrigins(allowedOrigins)
+            .WithMethods("GET", "POST", "PATCH", "DELETE")
+            .WithHeaders("Content-Type", "Accept");
     });
 });
 

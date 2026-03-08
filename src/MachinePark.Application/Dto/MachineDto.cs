@@ -3,8 +3,8 @@ namespace MachinePark.Application.Dto;
 public record MachineDto
 {
     public required Guid Id { get; set; }
-    public string Name { get; set; } = string.Empty;
-    public bool IsOnline { get; set; } = false;
-    public string LastData { get; set; } = string.Empty;
-    public DateTime LastUpdated { get; set; } = DateTime.Now;
+    public required string Name { get; set; }
+    public bool IsOnline { get; set; }
+    public string? LastData { get; set; }
+    public DateTime? LastUpdated { get; set; }
 }

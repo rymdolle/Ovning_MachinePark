@@ -1,13 +1,15 @@
-using MachinePark.Domain.Entities;
+using MachinePark.Application.Common;
+using MachinePark.Application.Dto;
 
 namespace MachinePark.Application.Services;
 
 public interface IMachineService
 {
-    List<Machine> GetAll();
-    void AddMachine(Machine machine);
-    void RemoveMachine(Guid id);
-    void StartMachine(Guid id);
-    void StopMachine(Guid id);
-    void UpdateMachineData(Guid id, string data);
+    Task<List<MachineDto>> GetAllAsync();
+    Task<ServiceResult<MachineDto>> GetByIdAsync(Guid id);
+    Task<MachineDto> AddMachineAsync(string name);
+    Task<ServiceResult> RemoveMachineAsync(Guid id);
+    Task<ServiceResult> StartMachineAsync(Guid id);
+    Task<ServiceResult> StopMachineAsync(Guid id);
+    Task<ServiceResult> UpdateMachineDataAsync(Guid id, string data);
 }

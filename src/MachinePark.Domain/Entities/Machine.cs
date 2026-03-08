@@ -4,7 +4,7 @@ public class Machine
 {
     public Guid Id { get; set; } = Guid.NewGuid();
     public required string Name { get; set; }
-    public bool IsOnline { get; set; } = false;
-    public string LastData { get; set; } = string.Empty;
-    public DateTime LastUpdated { get; set; } = DateTime.Now;
+    public bool IsOnline { get; set; }
+    public string? LastData { get; set; }
+    public DateTime? LastUpdated { get; set; }
 }

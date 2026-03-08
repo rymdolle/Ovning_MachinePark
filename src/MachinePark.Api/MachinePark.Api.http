@@ -1,6 +1,93 @@
 @HostAddress = http://localhost:5003
 
+### Get all machines
 GET {{HostAddress}}/api/machines
 Accept: application/json
 
-###
+> {%
+    client.test("Status code is 200", function() {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+        client.assert(Array.isArray(response.body), "Expected an array, got " + typeof response.body);
+    });
+%}
+
+### Add a new machine
+POST {{HostAddress}}/api/machines
+Content-Type: application/json
+
+{
+  "name": "Machine A"
+}
+
+> {%
+    client.test("Status code is 201", function() {
+        client.assert(response.status === 201, "Expected 201, got " + response.status);
+        client.global.set("id", response.body.id);
+    });
+%}
+
+### Get a machine by ID
+GET {{HostAddress}}/api/machines/{{id}}
+Accept: application/json
+
+> {%
+    client.test("Status code is 200", function() {
+        client.assert(response.status === 200, "Expected 200, got " + response.status);
+        client.assert(response.body.name === "Machine A", "Expected name 'Machine A', got " + response.body.name);
+    });
+%}
+
+### Start a machine
+POST {{HostAddress}}/api/machines/{{id}}/start
+
+> {%
+    client.test("Status code is 204", function() {
+        client.assert(response.status === 204, "Expected 204, got " + response.status);
+    });
+%}
+
+### Update a machine
+PATCH {{HostAddress}}/api/machines/{{id}}
+Content-Type: application/json
+
+{
+  "data": "Updated Machine Data"
+}
+
+> {%
+    client.test("Status code is 204", function() {
+        client.assert(response.status === 204, "Expected 204, got " + response.status);
+    });
+%}
+
+### Stop a machine
+POST {{HostAddress}}/api/machines/{{id}}/stop
+
+> {%
+    client.test("Status code is 204", function() {
+        client.assert(response.status === 204, "Expected 204, got " + response.status);
+    });
+%}
+
+### Update a stopped machine
+PATCH {{HostAddress}}/api/machines/{{id}}
+Content-Type: application/json
+
+{
+  "data": "Updated Machine Name"
+}
+
+> {%
+    client.test("Status code is 409", function() {
+        client.assert(response.status === 409, "Expected 409, got " + response.status);
+    });
+%}
+
+### Delete a machine
+DELETE {{HostAddress}}/api/machines/{{id}}
+
+> {%
+    client.test("Status code is 204", function() {
+        client.assert(response.status === 204, "Expected 204, got " + response.status);
+    });
+%}

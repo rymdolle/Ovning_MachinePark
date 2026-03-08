@@ -1,13 +1,13 @@
 @page "/Machines"
-@implements IDisposable
 @using MachinePark.Client.Services
-@inject MachineService MachineService
+@inject IMachineApiService MachineApiService
 
 <PageTitle>Machines</PageTitle>
 
+
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h3 class="mb-0">Machines</h3>
-    <button class="btn @(_showAddForm ? "btn-secondary" : "btn-primary")" @onclick="ToggleAddForm">
+    <button class="btn @(_showAddForm ? "btn-outline-secondary" : "btn-primary")" @onclick="ToggleAddForm">
         <i class="bi @(_showAddForm ? "bi-x-lg" : "bi-plus-lg") me-2"></i>@(_showAddForm ? "Cancel" : "Add Machine")
     </button>
 </div>
@@ -17,36 +17,58 @@
     <AddMachineFormCard OnAddMachine="AddMachine" />
 }
 
-<div class="card shadow-sm">
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
-                <tr>
-                    <th scope="col">Name</th>
-                    <th scope="col">Status</th>
-                    <th scope="col" class="d-none d-md-table-cell">Last Data</th>
-                    <th scope="col" class="d-none d-lg-table-cell">Last Updated</th>
-                    <th scope="col" class="text-end">Actions</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach (var item in MachineService.GetAll())
-                {
-                    <MachineItemRow Item="@item"></MachineItemRow>
-                }
-                </tbody>
-            </table>
+@if (_isLoading)
+{
+    <div class="text-center p-4">
+        <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p>Loading machines...</p>
+    </div>
+}
+else
+{
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th scope="col">Name</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="d-none d-md-table-cell">Last Data</th>
+                        <th scope="col" class="d-none d-lg-table-cell">Last Updated</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var item in _machines)
+                    {
+                        <MachineItemRow Item="@item" OnRemove="OnRemove" />
+                    }
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
-</div>
+}
 
 @code {
+    private List<MachineModel> _machines = [];
     private bool _showAddForm;
+    private bool _isLoading = true;
 
-    protected override void OnInitialized()
+    protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        MachineService.OnChange += StateHasChanged;
+        if (firstRender)
+            await FetchMachines();
+    }
+
+    private async Task FetchMachines()
+    {
+        _machines = await MachineApiService.GetAllMachinesAsync();
+        _isLoading = false;
+        StateHasChanged();
     }
 
     private void ToggleAddForm()
@@ -54,17 +76,17 @@
         _showAddForm = !_showAddForm;
     }
 
-    private void AddMachine(string name)
+    private async void AddMachine(string name)
     {
-        MachineService.AddMachine(new MachineModel
-        {
-            Name = name,
-        });
-        _showAddForm = false;
+        var newMachine = await MachineApiService.AddMachineAsync(name);
+        if (newMachine == null) return;
+        _machines.Add(newMachine);
+        StateHasChanged();
     }
 
-    public void Dispose()
+    private async Task OnRemove(Guid id)
     {
-        MachineService.OnChange -= StateHasChanged;
+        _machines.RemoveAll(s => s.Id == id);
+        StateHasChanged();
     }
 }

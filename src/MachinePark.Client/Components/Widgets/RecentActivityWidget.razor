@@ -5,10 +5,36 @@
         </h5>
     </div>
     <div class="card-body">
-        <div class="text-center text-muted py-3">
-            <i class="bi bi-clock-history" style="font-size: 2rem;"></i>
-            <p class="mb-0 mt-2">No recent activity</p>
-        </div>
+        @foreach (var machine in _items)
+        {
+            <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                <div class="flex-grow-1 me-2">
+                    <div class="fw-bold text-truncate" title="@machine.Name">@machine.Name</div>
+                    <div class="text-muted small text-truncate" title="@machine.LastData">@machine.LastData</div>
+                </div>
+                <div class="text-end">
+                    <small class="text-muted">@(machine.LastUpdated?.ToString("MMM dd, HH:mm") ?? "N/A")</small>
+                </div>
+            </div>
+        }
+        @if(!_items.Any())
+        {
+            <div class="text-center text-muted py-3">
+                <i class="bi bi-clock-history h2"></i>
+                <p class="mb-0 mt-2">No recent activity</p>
+            </div>
+        }
     </div>
 </div>
 
+@code {
+    private List<MachineModel> _items = [];
+    [Parameter]
+    public IEnumerable<MachineModel> Recent { get; set; } = [];
+
+    protected override void OnInitialized()
+    {
+        _items = Recent.ToList();
+    }
+
+}

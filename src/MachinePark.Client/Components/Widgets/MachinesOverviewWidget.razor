@@ -16,33 +16,30 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @if (Machines.Any())
-                    {
-                        @foreach (var machine in Machines.Take(MaxItems))
-                        {
-                            <tr>
-                                <td>
-                                    <i class="bi bi-robot me-2"></i>@machine.Name
-                                </td>
-                                <td>
-                                    <span class="badge @(machine.IsOnline ? "bg-success" : "bg-secondary")">
-                                        @machine.Status
-                                    </span>
-                                </td>
-                                <td class="text-muted">
-                                    @(machine.LastUpdated.HasValue ? machine.LastUpdated.Value.ToString("g") : "N/A")
-                                </td>
-                            </tr>
-                        }
-                    }
-                    else
-                    {
-                        <tr>
-                            <td colspan="3" class="text-center text-muted py-4">
-                                No machines available
-                            </td>
-                        </tr>
-                    }
+                @foreach (var machine in Machines)
+                {
+                    <tr>
+                        <td>
+                            <i class="bi bi-robot me-2"></i>@machine.Name
+                        </td>
+                        <td>
+                            <span class="badge @(machine.IsOnline ? "bg-success" : "bg-secondary")">
+                                @machine.Status
+                            </span>
+                        </td>
+                        <td class="text-muted">
+                            @(machine.LastUpdated.HasValue ? machine.LastUpdated.Value.ToString("g") : "N/A")
+                        </td>
+                    </tr>
+                }
+                @if(!Machines.Any())
+                {
+                    <tr>
+                        <td colspan="3" class="text-center text-muted py-4">
+                            No machines available
+                        </td>
+                    </tr>
+                }
                 </tbody>
             </table>
         </div>
@@ -50,7 +47,7 @@
 </div>
 
 @code {
-    [Parameter] public List<MachineModel> Machines { get; set; } = new();
-    [Parameter] public int MaxItems { get; set; } = 5;
+    [Parameter]
+    public IEnumerable<MachineModel> Machines { get; set; } = [];
 }
 

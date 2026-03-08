@@ -1,4 +1,3 @@
-using MachinePark.Client.Pages;
 using MachinePark.Client.Services;
 using MachinePark.Host.Components;
 
@@ -8,7 +7,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveWebAssemblyComponents();
 
-builder.Services.AddScoped<MachineService>();
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<IMachineApiService, MachineApiService>();
 
 var app = builder.Build();
 

@@ -1,6 +1,7 @@
 using MachinePark.Api.Dto;
 using MachinePark.Application.Common;
 using MachinePark.Application.Services;
+using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MachinePark.Api.Controllers;

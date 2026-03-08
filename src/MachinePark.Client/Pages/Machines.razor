@@ -17,41 +17,38 @@
     <AddMachineFormCard OnAddMachine="AddMachine" />
 }
 
-@if (_isLoading)
-{
-    <div class="text-center p-4">
-        <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Loading...</span>
-        </div>
-        <p>Loading machines...</p>
-    </div>
-}
-else
-{
-    <div class="card shadow-sm">
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
-                    <tr>
-                        <th scope="col">Name</th>
-                        <th scope="col">Status</th>
-                        <th scope="col" class="d-none d-md-table-cell">Last Data</th>
-                        <th scope="col" class="d-none d-lg-table-cell">Last Updated</th>
-                        <th scope="col" class="text-end">Actions</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    @foreach (var item in _machines)
-                    {
-                        <MachineItemRow Item="@item" OnRemove="OnRemove" />
-                    }
-                    </tbody>
-                </table>
+<div class="card shadow-sm">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="d-none d-md-table-cell">Last Data</th>
+                    <th scope="col" class="d-none d-lg-table-cell">Last Updated</th>
+                    <th scope="col" class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                @foreach (var item in _machines)
+                {
+                    <MachineItemRow Item="@item" OnRemove="OnRemove" />
+                }
+                </tbody>
+            </table>
+            @if (_isLoading)
+            {
+            <div class="text-center p-4">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p>Loading machines...</p>
             </div>
+            }
         </div>
     </div>
-}
+</div>
 
 @code {
     private List<MachineModel> _machines = [];

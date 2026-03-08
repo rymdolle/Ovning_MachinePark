@@ -6,57 +6,52 @@
 
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h3 class="mb-0">Dashboard</h3>
-</div>
-
-@if (_isLoading)
-{
-    <div class="text-center p-4">
-        <div class="spinner-border text-primary" role="status">
+    <div class="small text-muted p-4" style="visibility: @(_isLoading ? "visible" : "hidden")">
+        <div class="spinner-border spinner-border-sm text-primary" role="status">
             <span class="visually-hidden">Loading...</span>
         </div>
-        <p>Loading dashboard data...</p>
+        Loading dashboard data...
     </div>
-}
-else
-{
-    <!-- Statistics Cards Row -->
-    <div class="row g-3 mb-4">
-        <div class="col-md-4">
-            <StatCard Title="Total Machines"
-                      Value="@_machines.Count.ToString()"
-                      IconClass="bi-robot"
-                      IconColorClass="text-primary" />
-        </div>
+</div>
 
-        <div class="col-md-4">
-            <StatCard Title="Online"
-                      Value="@_machines.Count(m => m.IsOnline).ToString()"
-                      IconClass="bi-check-circle-fill"
-                      IconColorClass="text-success"
-                      TextColorClass="text-success" />
-        </div>
 
-        <div class="col-md-4">
-            <StatCard Title="Offline"
-                      Value="@_machines.Count(m => !m.IsOnline).ToString()"
-                      IconClass="bi-x-circle-fill"
-                      IconColorClass="text-secondary"
-                      TextColorClass="text-secondary" />
-        </div>
-
+<!-- Statistics Cards Row -->
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <StatCard Title="Total Machines"
+                  Value="@_machines.Count.ToString()"
+                  IconClass="bi-robot"
+                  IconColorClass="text-primary" />
     </div>
 
-    <!-- Widgets Grid -->
-    <div class="row g-3">
-        <div class="col-lg-8">
-            <MachinesOverviewWidget Machines="@_machines.Where(s => s.IsOnline).OrderByDescending(s => s.LastUpdated).Take(5)" />
-        </div>
-
-        <div class="col-lg-4">
-            <RecentActivityWidget Recent="@_machines.Where(s => s.LastUpdated is not null && s.LastUpdated > DateTime.Now.AddDays(-1)).OrderByDescending(m => m.LastUpdated).Take(5)" />
-        </div>
+    <div class="col-md-4">
+        <StatCard Title="Online"
+                  Value="@_machines.Count(m => m.IsOnline).ToString()"
+                  IconClass="bi-check-circle-fill"
+                  IconColorClass="text-success"
+                  TextColorClass="text-success" />
     </div>
-}
+
+    <div class="col-md-4">
+        <StatCard Title="Offline"
+                  Value="@_machines.Count(m => !m.IsOnline).ToString()"
+                  IconClass="bi-x-circle-fill"
+                  IconColorClass="text-secondary"
+                  TextColorClass="text-secondary" />
+    </div>
+
+</div>
+
+<!-- Widgets Grid -->
+<div class="row g-3">
+    <div class="col-lg-8">
+        <MachinesOverviewWidget Machines="@_machines.Where(s => s.IsOnline).OrderByDescending(s => s.LastUpdated).Take(5)" />
+    </div>
+
+    <div class="col-lg-4">
+        <RecentActivityWidget Recent="@_machines.Where(s => s.LastUpdated is not null && s.LastUpdated > DateTime.Now.AddDays(-1)).OrderByDescending(m => m.LastUpdated).Take(5)" />
+    </div>
+</div>
 
 @code {
     private List<MachineModel> _machines = [];

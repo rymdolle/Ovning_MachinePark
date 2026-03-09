@@ -12,17 +12,22 @@
     <td class="align-middle d-none d-md-table-cell">@Item.LastData</td>
     <td class="align-middle d-none d-lg-table-cell">@(Item.LastUpdated?.ToString() ?? "N/A")</td>
     <td class="align-middle text-end">
+        <span class="spinner-border spinner-border-sm me-1" role="status" style="visibility: @(_isBusy ? "visible" : "hidden")">
+            <span class="visually-hidden">Loading...</span>
+        </span>
         <div class="btn-group btn-group-sm" role="group">
             <button type="button"
                     @onclick="ToggleMachine"
                     class="btn @(Item.IsOnline ? "btn-outline-danger" : "btn-outline-success")"
-                    title="@(Item.IsOnline ? "Stop" : "Start")">
+                    title="@(Item.IsOnline ? "Stop" : "Start")"
+                    disabled="@_isBusy">
                 <i class="bi bi-power"></i> @(Item.IsOnline ? "Stop" : "Start")
             </button>
             <button type="button"
                     @onclick="ToggleEditRow"
                     class="btn @(_showEditRow ? "btn-primary" : "btn-outline-primary")"
-                    title="Update data">
+                    title="Update data"
+                    disabled="@_isBusy">
                 <i class="bi bi-pencil"></i>
             </button>
             @if (_confirmDelete)
@@ -30,13 +35,15 @@
                 <button type="button"
                         @onclick="RemoveMachine"
                         class="btn btn-danger"
-                        title="Confirm delete">
+                        title="Confirm delete"
+                        disabled="@_isBusy">
                     <i class="bi bi-exclamation-triangle-fill"></i> Confirm
                 </button>
                 <button type="button"
                         @onclick="CancelDelete"
                         class="btn btn-outline-secondary"
-                        title="Cancel delete">
+                        title="Cancel delete"
+                        disabled="@_isBusy">
                     <i class="bi bi-x-lg"></i>
                 </button>
             }
@@ -45,7 +52,8 @@
                 <button type="button"
                         @onclick="() => _confirmDelete = true"
                         class="btn btn-outline-danger"
-                        title="Delete machine">
+                        title="Delete machine"
+                        disabled="@_isBusy">
                     <i class="bi bi-trash"></i>
                 </button>
             }
@@ -84,6 +92,7 @@
     [Parameter]
     public EventCallback<Guid> OnRemove { get; set; }
 
+    private bool _isBusy;
     private bool _showEditRow;
     private bool _confirmDelete;
     private string? _updateError;
@@ -99,7 +108,9 @@
     private async Task SubmitUpdate()
     {
         _updateError = null;
+        _isBusy = true;
         var success = await MachineApiService.UpdateMachineDataAsync(Item.Id, _updateModel.Data);
+        _isBusy = false;
         if (success)
         {
             Item.LastData = _updateModel.Data;
@@ -114,24 +125,21 @@
 
     private async Task ToggleMachine()
     {
+        _isBusy = true;
         if (Item.IsOnline)
         {
             var success = await MachineApiService.StopMachineAsync(Item.Id);
             if (success)
-            {
                 Item.IsOnline = false;
-                StateHasChanged();
-            }
         }
         else
         {
             var success = await MachineApiService.StartMachineAsync(Item.Id);
             if (success)
-            {
                 Item.IsOnline = true;
-                StateHasChanged();
-            }
         }
+        _isBusy = false;
+        StateHasChanged();
     }
 
     private void CancelDelete()
@@ -141,7 +149,9 @@
 
     private async Task RemoveMachine()
     {
+        _isBusy = true;
         var success = await MachineApiService.RemoveMachineAsync(Item.Id);
+        _isBusy = false;
         if (success)
         {
             await OnRemove.InvokeAsync(Item.Id);

@@ -33,7 +33,7 @@
                 <tbody>
                 @foreach (var item in _machines)
                 {
-                    <MachineItemRow Item="@item" OnRemove="OnRemove" />
+                    <MachineItemRow @key="item.Id" Item="@item" OnRemove="OnRemove" />
                 }
                 </tbody>
             </table>

@@ -91,3 +91,7 @@ DELETE {{HostAddress}}/api/machines/{{id}}
         client.assert(response.status === 204, "Expected 204, got " + response.status);
     });
 %}
+
+### Get paged machines
+GET {{HostAddress}}/api/machines?page=1&limit=3
+Accept: application/json

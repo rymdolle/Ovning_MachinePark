@@ -1,5 +1,6 @@
 using MachinePark.Client.Models;
 using System.Net.Http.Json;
+using MachinePark.Application.Dto;
 
 namespace MachinePark.Client.Services;
 
@@ -15,16 +16,25 @@ public class MachineApiService : IMachineApiService
     public async Task<List<MachineModel>> GetAllMachinesAsync()
     {
         var response = await _httpClient.GetAsync("api/machines");
-        if (response.IsSuccessStatusCode)
-        {
-            return await response.Content.ReadFromJsonAsync<List<MachineModel>>() ?? [];
-        }
-        return [];
+        if (!response.IsSuccessStatusCode)
+            return [];
+        var result = await response.Content.ReadFromJsonAsync<PagedResultDto<MachineDto>>();
+        return result?.Items
+            .Select(s => new MachineModel
+            {
+                Id = s.Id,
+                Name = s.Name,
+                IsOnline = s.IsOnline,
+                LastData = s.LastData ?? string.Empty,
+                LastUpdated = s.LastUpdated,
+            })
+            .ToList() ?? [];
     }
 
     public async Task<MachineModel?> AddMachineAsync(string name)
     {
-        var response = await _httpClient.PostAsJsonAsync("api/machines", new { Name = name });
+        var response = await _httpClient.PostAsJsonAsync("api/machines",
+            new AddMachineRequestDto { Name = name });
         if (response.IsSuccessStatusCode)
         {
             return await response.Content.ReadFromJsonAsync<MachineModel>();
@@ -52,10 +62,8 @@ public class MachineApiService : IMachineApiService
 
     public async Task<bool> UpdateMachineDataAsync(Guid id, string data)
     {
-        var response = await _httpClient.PatchAsJsonAsync($"api/machines/{id}", new UpdateDataModel
-        {
-            Data = data,
-        });
+        var response = await _httpClient.PatchAsJsonAsync($"api/machines/{id}",
+            new UpdateMachineDataRequestDto { Data = data });
         return response.IsSuccessStatusCode;
     }
 }

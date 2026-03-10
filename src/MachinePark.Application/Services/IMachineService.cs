@@ -5,7 +5,7 @@ namespace MachinePark.Application.Services;
 
 public interface IMachineService
 {
-    Task<List<MachineDto>> GetAllAsync();
+    Task<PagedResultDto<MachineDto>> GetPagedAsync(int page, int pageSize, string sort, string order);
     Task<ServiceResult<MachineDto>> GetByIdAsync(Guid id);
     Task<MachineDto> AddMachineAsync(string name);
     Task<ServiceResult> RemoveMachineAsync(Guid id);

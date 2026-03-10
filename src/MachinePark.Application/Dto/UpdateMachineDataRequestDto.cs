@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace MachinePark.Api.Dto;
+namespace MachinePark.Application.Dto;
 
 public record UpdateMachineDataRequestDto
 {

@@ -1,7 +1,6 @@
-using MachinePark.Api.Dto;
 using MachinePark.Application.Common;
+using MachinePark.Application.Dto;
 using MachinePark.Application.Services;
-using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MachinePark.Api.Controllers;
@@ -12,8 +11,14 @@ public class MachinesController(IMachineService machineService) : ControllerBase
 {
     [HttpGet(Name = nameof(GetMachines))]
     [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetMachines()
-        => Ok(await machineService.GetAllAsync());
+    public async Task<IActionResult> GetMachines(
+        [FromQuery] int page = 1,
+        [FromQuery] int pageSize = 100,
+        [FromQuery] string sort = "name",
+        [FromQuery] string order = "asc")
+    {
+        return Ok(await machineService.GetPagedAsync(page, pageSize, sort, order));
+    }
 
     [HttpGet("{id:Guid}", Name = nameof(GetMachineById))]
     [ProducesResponseType(StatusCodes.Status200OK)]

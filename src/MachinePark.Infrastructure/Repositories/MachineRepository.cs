@@ -26,33 +26,38 @@ public class MachineRepository(ApplicationDbContext db) : IMachineRepository
     public Task SaveChangesAsync()
         => db.SaveChangesAsync();
 
-    public async Task<PagedResult<Machine>> GetPagedAsync(int page, int pageSize, string sort, string order)
+    public async Task<PagedResult<Machine>> GetPagedAsync(int offset, int count, string? filter, string? sort, string? order)
     {
-        page = Math.Max(1, page);
-        pageSize = Math.Clamp(pageSize, 0, 100);
+        offset = Math.Max(0, offset);
+        count = Math.Clamp(count, 0, 100);
         var query = db.Machines.AsQueryable();
+        query = filter switch
+        {
+            "online" => query.Where(m => m.IsOnline),
+            "offline" => query.Where(m => !m.IsOnline),
+            _ => query,
+        };
         query = sort switch
         {
-            "name" when order.Equals("desc", StringComparison.OrdinalIgnoreCase)
+            "name" when "desc".Equals(order, StringComparison.OrdinalIgnoreCase)
                 => query.OrderByDescending(m => m.Name),
             "name" => query.OrderBy(m => m.Name),
-            "last" when order.Equals("desc", StringComparison.OrdinalIgnoreCase)
+            "last" when "desc".Equals(order, StringComparison.OrdinalIgnoreCase)
                 => query.OrderByDescending(m => m.LastUpdated),
             "last" => query.OrderBy(m => m.LastUpdated),
-            "online" when order.Equals("desc", StringComparison.OrdinalIgnoreCase)
+            "online" when "desc".Equals(order, StringComparison.OrdinalIgnoreCase)
                 => query.OrderByDescending(m => m.IsOnline),
             "online" => query.OrderBy(m => m.IsOnline),
             _ => query
         };
         var totalCount = await query.CountAsync();
         var items = await query
-            .Skip((page - 1) * pageSize)
-            .Take(pageSize)
+            .Skip(offset)
+            .Take(count)
             .ToListAsync();
         return new PagedResult<Machine>
         {
-            Page = page,
-            PageSize = pageSize,
+            Offset = offset,
             Count = items.Count,
             Total = totalCount,
             Items = items,

@@ -19,54 +19,55 @@
 
 <div class="card shadow-sm">
     <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
-                <tr>
-                    <th scope="col">Name</th>
-                    <th scope="col">Status</th>
-                    <th scope="col" class="d-none d-md-table-cell">Last Data</th>
-                    <th scope="col" class="d-none d-lg-table-cell">Last Updated</th>
-                    <th scope="col" class="text-end">Actions</th>
-                </tr>
-                </thead>
-                <tbody>
-                @foreach (var item in _machines)
-                {
-                    <MachineItemRow @key="item.Id" Item="@item" OnRemove="OnRemove" />
-                }
-                </tbody>
-            </table>
-            @if (_isLoading)
-            {
-            <div class="text-center p-4">
-                <div class="spinner-border text-primary" role="status">
-                    <span class="visually-hidden">Loading...</span>
-                </div>
-                <p>Loading machines...</p>
-            </div>
-            }
-        </div>
+        <table class="table table-hover mb-0">
+            <thead class="table-light">
+            <tr>
+                <th scope="col" @onclick="@(() => SetSort("name"))" class="text-decoration-underline">
+                    @if (_sortBy == "name")
+                    {
+                        <i class="bi bi-arrow-@(_sortOrder == "desc" ? "down" : "up") me-1"></i>
+                    }
+                    Name
+                </th>
+                <th scope="col" @onclick="@(() => SetSort("online"))" class="text-decoration-underline">
+                    @if (_sortBy == "online")
+                    {
+                        <i class="bi bi-arrow-@(_sortOrder == "desc" ? "down" : "up") me-1"></i>
+                    }
+                    Status
+                </th>
+                <th scope="col" class="d-none d-md-table-cell">
+                    Last Data
+                </th>
+                <th scope="col" @onclick="@(() => SetSort("last"))" class="d-none d-lg-table-cell text-decoration-underline">
+                    @if (_sortBy == "last")
+                    {
+                        <i class="bi bi-arrow-@(_sortOrder == "desc" ? "down" : "up") me-1"></i>
+                    }
+                    Last Updated
+                </th>
+                <th scope="col" class="text-end">Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <Virtualize Context="item" ItemsProvider="LoadMachines" @ref="_itemsComponent">
+                <ItemContent>
+                    <MachineItemRow @key="item.Id" Item="@item" OnRemove="OnRemove"/>
+                </ItemContent>
+                <EmptyContent>
+                    <p>No machines</p>
+                </EmptyContent>
+            </Virtualize>
+            </tbody>
+        </table>
     </div>
 </div>
 
 @code {
-    private List<MachineModel> _machines = [];
+    private string? _sortBy;
+    private string _sortOrder = "desc";
     private bool _showAddForm;
-    private bool _isLoading = true;
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-            await FetchMachines();
-    }
-
-    private async Task FetchMachines()
-    {
-        _machines = await MachineApiService.GetAllMachinesAsync();
-        _isLoading = false;
-        StateHasChanged();
-    }
+    private Virtualize<MachineModel>? _itemsComponent;
 
     private void ToggleAddForm()
     {
@@ -77,13 +78,39 @@
     {
         var newMachine = await MachineApiService.AddMachineAsync(name);
         if (newMachine == null) return;
-        _machines.Add(newMachine);
+        if (_itemsComponent is not null)
+            await _itemsComponent.RefreshDataAsync();
         StateHasChanged();
     }
 
     private async Task OnRemove(Guid id)
     {
-        _machines.RemoveAll(s => s.Id == id);
+        if (_itemsComponent is not null)
+            await _itemsComponent.RefreshDataAsync();
         StateHasChanged();
     }
+
+    private async ValueTask<ItemsProviderResult<MachineModel>> LoadMachines(ItemsProviderRequest request)
+    {
+        var result = await MachineApiService.GetMachinesAsync(request.StartIndex, request.Count, sort: _sortBy, order: _sortOrder);
+        var items = result.Items.Select(s => new MachineModel
+        {
+            Id = s.Id,
+            Name = s.Name,
+            IsOnline = s.IsOnline,
+            LastData = s.LastData,
+            LastUpdated = s.LastUpdated,
+        });
+        return new ItemsProviderResult<MachineModel>(items, result.Total);
+    }
+
+    private async Task SetSort(string name)
+    {
+        _sortBy = name;
+        _sortOrder = _sortOrder == "desc" ? "asc" : "desc";
+        if (_itemsComponent is not null)
+            await _itemsComponent.RefreshDataAsync();
+        StateHasChanged();
+    }
+
 }

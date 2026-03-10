@@ -8,13 +8,11 @@ namespace MachinePark.Infrastructure.Services;
 
 public class MachineService(IMachineRepository repository) : IMachineService
 {
-    public async Task<PagedResultDto<MachineDto>> GetPagedAsync(int page, int pageSize, string sort, string order)
+    public async Task<PagedResultDto<MachineDto>> GetPagedAsync(int offset, int count, string? filter, string? sort, string? order)
     {
-        var result = await repository.GetPagedAsync(page, pageSize, sort, order);
+        var result = await repository.GetPagedAsync(offset, count, filter, sort, order);
         return new PagedResultDto<MachineDto>
         {
-            Page = result.Page,
-            PageSize = result.PageSize,
             Count = result.Count,
             Total = result.Total,
             Items = result.Items.Select(ToDto).ToList(),

@@ -93,5 +93,13 @@ DELETE {{HostAddress}}/api/machines/{{id}}
 %}
 
 ### Get paged machines
-GET {{HostAddress}}/api/machines?page=1&limit=3
+GET {{HostAddress}}/api/machines?offset=0&count=10
+Accept: application/json
+
+### Get online machines
+GET {{HostAddress}}/api/machines?filter=online&count=0
+Accept: application/json
+
+### Get recent machines
+GET {{HostAddress}}/api/machines?sort=last&count=5&order=desc
 Accept: application/json

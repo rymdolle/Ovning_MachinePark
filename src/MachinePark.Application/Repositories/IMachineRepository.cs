@@ -10,5 +10,5 @@ public interface IMachineRepository
     Task AddAsync(Machine machine);
     Task RemoveAsync(Machine machine);
     Task SaveChangesAsync();
-    Task<PagedResult<Machine>> GetPagedAsync(int page, int pageSize, string sort, string order);
+    Task<PagedResult<Machine>> GetPagedAsync(int offset, int count, string? filter, string? sort, string? order);
 }

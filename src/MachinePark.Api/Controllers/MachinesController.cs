@@ -12,12 +12,14 @@ public class MachinesController(IMachineService machineService) : ControllerBase
     [HttpGet(Name = nameof(GetMachines))]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetMachines(
-        [FromQuery] int page = 1,
-        [FromQuery] int pageSize = 100,
-        [FromQuery] string sort = "name",
-        [FromQuery] string order = "asc")
+        [FromQuery] int offset = 0,
+        [FromQuery] int count = 100,
+        [FromQuery] string? filter = null,
+        [FromQuery] string? sort = null,
+        [FromQuery] string? order = null)
     {
-        return Ok(await machineService.GetPagedAsync(page, pageSize, sort, order));
+        var result = await machineService.GetPagedAsync(offset, count, filter, sort, order);
+        return Ok(result);
     }
 
     [HttpGet("{id:Guid}", Name = nameof(GetMachineById))]

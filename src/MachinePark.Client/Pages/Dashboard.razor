@@ -19,14 +19,14 @@
 <div class="row g-3 mb-4">
     <div class="col-md-4">
         <StatCard Title="Total Machines"
-                  Value="@_machines.Count.ToString()"
+                  Value="@_totalMachines.ToString()"
                   IconClass="bi-robot"
                   IconColorClass="text-primary" />
     </div>
 
     <div class="col-md-4">
         <StatCard Title="Online"
-                  Value="@_machines.Count(m => m.IsOnline).ToString()"
+                  Value="@_onlineCount.ToString()"
                   IconClass="bi-check-circle-fill"
                   IconColorClass="text-success"
                   TextColorClass="text-success" />
@@ -34,7 +34,7 @@
 
     <div class="col-md-4">
         <StatCard Title="Offline"
-                  Value="@_machines.Count(m => !m.IsOnline).ToString()"
+                  Value="@_offlineCount.ToString()"
                   IconClass="bi-x-circle-fill"
                   IconColorClass="text-secondary"
                   TextColorClass="text-secondary" />
@@ -45,17 +45,20 @@
 <!-- Widgets Grid -->
 <div class="row g-3">
     <div class="col-lg-8">
-        <MachinesOverviewWidget Machines="@_machines.Where(s => s.IsOnline).OrderByDescending(s => s.LastUpdated).Take(5)" />
+        <MachinesOverviewWidget Machines="@_recent" />
     </div>
 
     <div class="col-lg-4">
-        <RecentActivityWidget Recent="@_machines.Where(s => s.LastUpdated is not null && s.LastUpdated > DateTime.Now.AddDays(-1)).OrderByDescending(m => m.LastUpdated).Take(5)" />
+        <RecentActivityWidget Recent="@_recent" />
     </div>
 </div>
 
 @code {
-    private List<MachineModel> _machines = [];
+    private List<MachineModel> _recent = new();
     private bool _isLoading = true;
+    private int _totalMachines;
+    private int _onlineCount;
+    private int _offlineCount;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -65,8 +68,48 @@
 
     private async Task FetchMachines()
     {
-        _machines = await MachineApiService.GetAllMachinesAsync();
+        var totalTask = GetTotalMachinesCount();
+        var onlineTask =  GetOnlineMachineCount();
+        var offlineTask = GetOfflineMachineCount();
+        var recentTask = GetRecentMachineActivity();
+        await Task.WhenAll(totalTask, onlineTask, offlineTask, recentTask);
+        _totalMachines = totalTask.Result;
+        _onlineCount = onlineTask.Result;
+        _offlineCount = offlineTask.Result;
+        _recent = recentTask.Result;
         _isLoading = false;
         StateHasChanged();
+    }
+
+    private async Task<int> GetTotalMachinesCount()
+    {
+        var result = await MachineApiService.GetMachinesAsync(offset: 0, count: 0);
+        return result.Total;
+    }
+
+    private async Task<int> GetOnlineMachineCount()
+    {
+        var result = await MachineApiService.GetMachinesAsync(offset: 0, count: 0, filter: "online");
+        return result.Total;
+    }
+
+    private async Task<int> GetOfflineMachineCount()
+    {
+        var result = await MachineApiService.GetMachinesAsync(offset: 0, count: 0, filter: "offline");
+        return result.Total;
+    }
+
+    private async Task<List<MachineModel>> GetRecentMachineActivity(int count = 5)
+    {
+        var result = await MachineApiService.GetMachinesAsync(offset: 0, count, sort: "last", order: "desc");
+        return result.Items
+            .Select(s => new MachineModel
+        {
+            Id = s.Id,
+            Name = s.Name,
+            IsOnline = s.IsOnline,
+            LastData = s.LastData,
+            LastUpdated = s.LastUpdated,
+        }).ToList();
     }
 }

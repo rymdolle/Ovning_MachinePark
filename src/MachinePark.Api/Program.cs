@@ -1,8 +1,7 @@
-using MachinePark.Application.Repositories;
+using MachinePark.Application.Interfaces;
 using MachinePark.Application.Services;
 using MachinePark.Infrastructure.Persistence;
 using MachinePark.Infrastructure.Repositories;
-using MachinePark.Infrastructure.Services;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);

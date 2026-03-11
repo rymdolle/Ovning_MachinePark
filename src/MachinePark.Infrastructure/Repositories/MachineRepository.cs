@@ -1,7 +1,7 @@
 using MachinePark.Application.Common;
+using MachinePark.Application.Interfaces;
 using MachinePark.Domain.Entities;
 using MachinePark.Infrastructure.Persistence;
-using MachinePark.Application.Repositories;
 using Microsoft.EntityFrameworkCore;
 
 namespace MachinePark.Infrastructure.Repositories;

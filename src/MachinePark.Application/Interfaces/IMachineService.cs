@@ -1,7 +1,7 @@
 using MachinePark.Application.Common;
-using MachinePark.Application.Dto;
+using MachinePark.Shared.Dto;
 
-namespace MachinePark.Application.Services;
+namespace MachinePark.Application.Interfaces;
 
 public interface IMachineService
 {

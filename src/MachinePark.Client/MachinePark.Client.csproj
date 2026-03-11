@@ -17,6 +17,7 @@
 
     <ItemGroup>
       <ProjectReference Include="..\MachinePark.Application\MachinePark.Application.csproj" />
+      <ProjectReference Include="..\MachinePark.Shared\MachinePark.Shared.csproj" />
     </ItemGroup>
 
 </Project>

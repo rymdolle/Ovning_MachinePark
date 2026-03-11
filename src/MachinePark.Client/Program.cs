@@ -1,3 +1,4 @@
+using MachinePark.Client.Interfaces;
 using MachinePark.Client.Services;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 

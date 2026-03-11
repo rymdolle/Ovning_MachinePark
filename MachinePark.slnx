@@ -5,4 +5,5 @@
   <Project Path="src/MachinePark.Infrastructure/MachinePark.Infrastructure.csproj" />
   <Project Path="src/MachinePark.Client/MachinePark.Client.csproj" />
   <Project Path="src/MachinePark.Host/MachinePark.Host.csproj" />
+  <Project Path="src/MachinePark.Shared/MachinePark.Shared.csproj" />
 </Solution>

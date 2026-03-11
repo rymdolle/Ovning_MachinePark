@@ -1,4 +1,4 @@
-namespace MachinePark.Application.Dto;
+namespace MachinePark.Shared.Dto;
 
 public record MachineDto
 {

@@ -1,10 +1,9 @@
 using MachinePark.Application.Common;
-using MachinePark.Application.Dto;
-using MachinePark.Application.Repositories;
-using MachinePark.Application.Services;
+using MachinePark.Application.Interfaces;
 using MachinePark.Domain.Entities;
+using MachinePark.Shared.Dto;
 
-namespace MachinePark.Infrastructure.Services;
+namespace MachinePark.Application.Services;
 
 public class MachineService(IMachineRepository repository) : IMachineService
 {

@@ -1,7 +1,7 @@
-using MachinePark.Application.Dto;
 using MachinePark.Client.Models;
+using MachinePark.Shared.Dto;
 
-namespace MachinePark.Client.Services;
+namespace MachinePark.Client.Interfaces;
 
 public interface IMachineApiService
 {

@@ -1,6 +1,6 @@
 using MachinePark.Application.Common;
-using MachinePark.Application.Dto;
-using MachinePark.Application.Services;
+using MachinePark.Application.Interfaces;
+using MachinePark.Shared.Dto;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MachinePark.Api.Controllers;

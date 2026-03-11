@@ -7,6 +7,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\MachinePark.Shared\MachinePark.Shared.csproj" />
       <ProjectReference Include="..\MachinePark.Domain\MachinePark.Domain.csproj" />
     </ItemGroup>
 

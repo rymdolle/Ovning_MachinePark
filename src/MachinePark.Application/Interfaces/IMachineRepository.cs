@@ -1,7 +1,7 @@
 using MachinePark.Application.Common;
 using MachinePark.Domain.Entities;
 
-namespace MachinePark.Application.Repositories;
+namespace MachinePark.Application.Interfaces;
 
 public interface IMachineRepository
 {

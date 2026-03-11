@@ -1,3 +1,4 @@
+using MachinePark.Api.Extensions;
 using MachinePark.Application.Interfaces;
 using MachinePark.Application.Services;
 using MachinePark.Infrastructure.Persistence;
@@ -9,6 +10,9 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddScoped<IMachineRepository, MachineRepository>();
 builder.Services.AddScoped<IMachineService, MachineService>();
+
+builder.Services.AddJwtBearerAuthentication(builder.Configuration);
+builder.Services.AddAuthorization();
 
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
 {
@@ -26,7 +30,7 @@ builder.Services.AddCors(options =>
         policyBuilder
             .WithOrigins(allowedOrigins)
             .WithMethods("GET", "POST", "PATCH", "DELETE")
-            .WithHeaders("Content-Type", "Accept");
+            .WithHeaders("Content-Type", "Accept", "Origin", "Authorization");
     });
 });
 
@@ -46,6 +50,7 @@ app.UseHttpsRedirection();
 
 app.UseCors();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

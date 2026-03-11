@@ -1,12 +1,14 @@
 using MachinePark.Application.Common;
 using MachinePark.Application.Interfaces;
 using MachinePark.Shared.Dto;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MachinePark.Api.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
+[Authorize]
 public class MachinesController(IMachineService machineService) : ControllerBase
 {
     [HttpGet(Name = nameof(GetMachines))]

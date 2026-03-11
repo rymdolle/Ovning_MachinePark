@@ -9,8 +9,9 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\MachinePark.Client\MachinePark.Client.csproj"/>
-        <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.2"/>
+        <PackageReference Include="Microsoft.Identity.Web" Version="3.8.2" />
+        <ProjectReference Include="..\MachinePark.Client\MachinePark.Client.csproj" />
+        <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.Server" Version="10.0.2" />
     </ItemGroup>
 
 </Project>

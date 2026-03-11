@@ -1,4 +1,4 @@
-﻿<nav class="navbar">
+<nav class="navbar">
     <div class="container-fluid">
         <a class="navbar-brand" href="" @onclick="CloseMenu">
             <i class="bi bi-nav bi-robot"></i>
@@ -21,6 +21,23 @@
                     <i class="bi bi-nav bi-robot"></i> Machines
                 </NavLink>
             </div>
+
+            <AuthorizeView>
+                <Authorized>
+                    <div class="nav-item">
+                        <NavLink class="nav-link" href="logout" @onclick="CloseMenu">
+                            <i class="bi bi-nav bi-box-arrow-left"></i> Logout
+                        </NavLink>
+                    </div>
+                </Authorized>
+                <NotAuthorized>
+                    <div class="nav-item">
+                        <NavLink class="nav-link" href="login" @onclick="CloseMenu">
+                            <i class="bi bi-nav bi-box-arrow-in-right"></i> Sign In
+                        </NavLink>
+                    </div>
+                </NotAuthorized>
+            </AuthorizeView>
         </div>
     </div>
 </nav>
@@ -37,4 +54,5 @@
     {
         _isMenuOpen = false;
     }
+
 }

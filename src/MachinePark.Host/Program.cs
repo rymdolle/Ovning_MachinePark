@@ -1,6 +1,7 @@
 using MachinePark.Client.Interfaces;
 using MachinePark.Host.Components;
 using MachinePark.Host.Services;
+using Microsoft.AspNetCore.Components.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,8 +9,11 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveWebAssemblyComponents();
 
+builder.Services.AddAuthorization();
+
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<IMachineApiService, StubMachineApiService>();
+builder.Services.AddScoped<AuthenticationStateProvider, StubAuthService>();
 
 var app = builder.Build();
 

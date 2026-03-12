@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace MachinePark.Host.Controllers;
@@ -49,6 +50,22 @@ public class AuthController(IHttpClientFactory httpClientFactory) : ControllerBa
         return Redirect(returnUrl);
     }
 
+    /// <summary>
+    /// Returns the JWT from the HttpOnly access_token cookie so the WASM client
+    /// can bootstrap its TokenProvider after a page load.
+    /// </summary>
+    [HttpGet("me")]
+    [Authorize]
+    public IActionResult Me()
+    {
+        var token = Request.Cookies["access_token"];
+        if (token is null)
+            return Unauthorized();
+
+        var username = User.Identity?.Name ?? string.Empty;
+        return Ok(new MeResponse(username, token));
+    }
+
     [HttpPost("logout")]
     [HttpGet("logout")]
     public async Task<IActionResult> Logout()
@@ -59,9 +76,7 @@ public class AuthController(IHttpClientFactory httpClientFactory) : ControllerBa
     }
 
     private record TokenResponse(string Token);
+    private record MeResponse(string Username, string Token);
 }
 
 public record LoginRequest(string Username, string Password, string? ReturnUrl);
-
-
-

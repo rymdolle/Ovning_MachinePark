@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 builder.Services.AddAuthorizationCore();
 builder.Services.AddCascadingAuthenticationState();
-builder.Services.AddAuthenticationStateDeserialization();
 
 builder.Services.AddSingleton<TokenProvider>();
 
@@ -15,12 +14,19 @@ builder.Services.AddHttpClient<IMachineApiService, MachineApiService>(client =>
     client.BaseAddress = new Uri(builder.Configuration["ApiBaseUrl"]!);
 }).AddHttpMessageHandler<TokenProvider>();
 
-builder.Services.AddHttpClient("Auth", client =>
+// Named client pointing at the host origin for /auth/me
+builder.Services.AddHttpClient("Host", client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["IdentityBaseUrl"]!);
+    client.BaseAddress = new Uri(builder.HostEnvironment.BaseAddress);
 });
 
 builder.Services.AddSingleton<AuthenticationStateProvider, StateProvider>();
 builder.Services.AddSingleton<AuthService>();
 
-await builder.Build().RunAsync();
+var host = builder.Build();
+
+// Hydrate auth state from the HttpOnly cookie before the app renders
+var authService = host.Services.GetRequiredService<AuthService>();
+await authService.InitializeAsync();
+
+await host.RunAsync();

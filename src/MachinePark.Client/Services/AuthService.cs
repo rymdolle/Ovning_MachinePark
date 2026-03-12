@@ -6,7 +6,7 @@ namespace MachinePark.Client.Services;
 
 public class AuthService
 {
-    private readonly HttpClient _authClient;
+    private readonly HttpClient _httpClient;
     private readonly TokenProvider _tokenProvider;
 
     public event Action<ClaimsPrincipal>? UserChange;
@@ -20,48 +20,47 @@ public class AuthService
         }
     }
 
-
     public AuthService(IHttpClientFactory factory, TokenProvider tokenProvider)
     {
-        _authClient = factory.CreateClient("Auth");
+        // Uses the default HttpClient (relative to the host origin) to reach /auth/me
+        _httpClient = factory.CreateClient("Host");
         _tokenProvider = tokenProvider;
     }
 
-    public async Task<bool> Login(string username, string password)
+    /// <summary>
+    /// Called once on WASM startup. Hits /auth/me — if the session cookie is valid
+    /// the server returns the JWT and username so we can hydrate TokenProvider and
+    /// the client-side ClaimsPrincipal without the user having to log in again.
+    /// </summary>
+    public async Task InitializeAsync()
     {
-        // Obtain the JWT from the Identity API
-        var response = await _authClient.PostAsJsonAsync("api/v1/auth/token",
-            new { username, password });
-        if (!response.IsSuccessStatusCode)
-            return false;
+        try
+        {
+            var me = await _httpClient.GetFromJsonAsync<MeResponse>("auth/me");
+            if (me is null) return;
 
-        response.EnsureSuccessStatusCode();
+            _tokenProvider.AccessToken = me.Token;
 
-        var tokenResponse = await response.Content.ReadFromJsonAsync<TokenResponse>();
-        if (tokenResponse is null)
-            return false;
+            var identity = new ClaimsIdentity(
+            [
+                new Claim(ClaimTypes.Name, me.Username),
+            ], "Cookie");
 
-        // attaching to API requests
-        _tokenProvider.AccessToken = tokenResponse.Token;
-
-        var identity = new ClaimsIdentity(
-        [
-            new Claim(ClaimTypes.Name, username),
-        ], "Custom Authentication");
-
-        CurrentUser = new ClaimsPrincipal(identity);
-        return true;
+            CurrentUser = new ClaimsPrincipal(identity);
+        }
+        catch
+        {
+            CurrentUser = new ClaimsPrincipal();
+        }
     }
 
     public void Logout()
     {
         _tokenProvider.ClearToken();
-        var anonymous = new ClaimsPrincipal();
-        CurrentUser = anonymous;
+        CurrentUser = new ClaimsPrincipal();
     }
 
-    // DTO for the token response from the API
-    private record TokenResponse(string Token);
+    private record MeResponse(string Username, string Token);
 }
 
 public class StateProvider : AuthenticationStateProvider
@@ -77,6 +76,7 @@ public class StateProvider : AuthenticationStateProvider
             NotifyAuthenticationStateChanged(GetAuthenticationStateAsync());
         };
     }
+
     public override Task<AuthenticationState> GetAuthenticationStateAsync() =>
         Task.FromResult(_state);
 }

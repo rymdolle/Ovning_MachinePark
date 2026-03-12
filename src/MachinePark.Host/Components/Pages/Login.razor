@@ -1,5 +1,5 @@
 @page "/login"
-@rendermode InteractiveServer
+
 <PageTitle>Login</PageTitle>
 <div class="d-flex justify-content-center align-items-start mt-5">
     <div class="card shadow-sm" style="width: 100%; max-width: 420px;">
@@ -13,13 +13,9 @@
                     <i class="bi bi-exclamation-circle me-2"></i>@ErrorMessage
                 </div>
             }
-            else
-            {
-                <div style="min-height: 2.5rem;"></div>
-            }
             <form method="post" action="/auth/login">
                 <AntiforgeryToken />
-                <input type="hidden" name="ReturnUrl" value="@ReturnUrl" />
+                <input type="hidden" name="returnUrl" value="@ReturnUrl" />
                 <div class="mb-3">
                     <label class="form-label" for="username">Username</label>
                     <input id="username"
@@ -47,9 +43,10 @@
 </div>
 @code {
     [SupplyParameterFromQuery]
-    public string? ReturnUrl { get; set; }
-    [SupplyParameterFromQuery(Name = "error")]
-    public string? Error { get; set; }
+    private string? ReturnUrl { get; set; }
+    [SupplyParameterFromQuery]
+    private string? Error { get; set; }
+
     private string? ErrorMessage => Error switch
     {
         "invalid_credentials" => "Invalid username or password.",

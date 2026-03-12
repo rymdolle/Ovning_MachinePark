@@ -1,9 +1,7 @@
 using MachinePark.Client.Interfaces;
-using MachinePark.Client.Services;
 using MachinePark.Host.Components;
 using MachinePark.Host.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Components.Authorization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,7 +20,6 @@ builder.Services.AddCascadingAuthenticationState();
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
-    .AddInteractiveServerComponents()
     .AddInteractiveWebAssemblyComponents();
 
 builder.Services.AddControllers();
@@ -32,10 +29,7 @@ builder.Services.AddHttpClient("Identity", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["IdentityBaseUrl"]!);
 });
-builder.Services.AddSingleton<TokenProvider>();
 builder.Services.AddScoped<IMachineApiService, StubMachineApiService>();
-builder.Services.AddScoped<AuthenticationStateProvider, StateProvider>();
-builder.Services.AddScoped<AuthService>();
 
 var app = builder.Build();
 
@@ -62,7 +56,6 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapControllers();
 app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode()
     .AddInteractiveWebAssemblyRenderMode()
     .AddAdditionalAssemblies(typeof(MachinePark.Client._Imports).Assembly);
 

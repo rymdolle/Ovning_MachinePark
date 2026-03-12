@@ -51,8 +51,16 @@
                                        @bind-Value="_model.Password"/>
                             <ValidationMessage For="@(() => _model.Password)" class="invalid-feedback d-block" />
                         </div>
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="bi bi-box-arrow-in-right me-2"></i>Sign in
+                        <button type="submit" class="btn btn-lg btn-primary w-100" disabled="@_isSubmitting">
+                            @if (_isSubmitting)
+                            {
+                                <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                            }
+                            else
+                            {
+                                <i class="bi bi-box-arrow-in-right me-2"></i>
+                            }
+                            Sign in
                         </button>
                     </EditForm>
                 </NotAuthorized>
@@ -64,6 +72,7 @@
 @code {
     private readonly LoginModel _model = new();
     private string _errorMessage = string.Empty;
+    private bool _isSubmitting = false;
 
     private class LoginModel
     {
@@ -75,6 +84,7 @@
 
     private async Task SignIn()
     {
+        _isSubmitting = true;
         if (await AuthService.Login(_model.Username, _model.Password))
         {
             var uri = Navigation.ToAbsoluteUri(Navigation.Uri);
@@ -88,5 +98,7 @@
             _model.Password = string.Empty;
             _errorMessage = "Invalid username or password.";
         }
+
+        _isSubmitting = false;
     }
 }

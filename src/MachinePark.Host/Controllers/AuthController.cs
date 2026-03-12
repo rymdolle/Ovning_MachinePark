@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace MachinePark.Host.Controllers;
 
 [ApiController]
-[Route("auth")]
+[Route("[controller]")]
 public class AuthController(IHttpClientFactory httpClientFactory) : ControllerBase
 {
     [HttpPost("login")]

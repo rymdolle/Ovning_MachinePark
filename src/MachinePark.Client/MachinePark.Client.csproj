@@ -21,8 +21,5 @@
       <ProjectReference Include="..\MachinePark.Shared\MachinePark.Shared.csproj" />
     </ItemGroup>
 
-    <ItemGroup>
-      <AdditionalFiles Include="Pages\Logout.razor" />
-    </ItemGroup>
 
 </Project>

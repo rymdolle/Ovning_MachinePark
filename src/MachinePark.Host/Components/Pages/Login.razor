@@ -1,0 +1,58 @@
+@page "/login"
+@rendermode InteractiveServer
+<PageTitle>Login</PageTitle>
+<div class="d-flex justify-content-center align-items-start mt-5">
+    <div class="card shadow-sm" style="width: 100%; max-width: 420px;">
+        <div class="card-body p-4">
+            <h4 class="card-title mb-4">
+                <i class="bi bi-person-lock me-2 text-primary"></i>Sign in
+            </h4>
+            @if (ErrorMessage is not null)
+            {
+                <div class="alert alert-danger py-2" role="alert">
+                    <i class="bi bi-exclamation-circle me-2"></i>@ErrorMessage
+                </div>
+            }
+            else
+            {
+                <div style="min-height: 2.5rem;"></div>
+            }
+            <form method="post" action="/auth/login">
+                <AntiforgeryToken />
+                <input type="hidden" name="ReturnUrl" value="@ReturnUrl" />
+                <div class="mb-3">
+                    <label class="form-label" for="username">Username</label>
+                    <input id="username"
+                           name="Username"
+                           type="text"
+                           class="form-control"
+                           placeholder="Enter username"
+                           required />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="password">Password</label>
+                    <input id="password"
+                           name="Password"
+                           type="password"
+                           class="form-control"
+                           placeholder="Enter password"
+                           required />
+                </div>
+                <button type="submit" class="btn btn-lg btn-primary w-100">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Sign in
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+@code {
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
+    [SupplyParameterFromQuery(Name = "error")]
+    public string? Error { get; set; }
+    private string? ErrorMessage => Error switch
+    {
+        "invalid_credentials" => "Invalid username or password.",
+        _ => null,
+    };
+}

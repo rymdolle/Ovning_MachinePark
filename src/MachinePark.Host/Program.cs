@@ -22,10 +22,16 @@ builder.Services.AddCascadingAuthenticationState();
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
+    .AddInteractiveServerComponents()
     .AddInteractiveWebAssemblyComponents();
 
+builder.Services.AddControllers();
 
 builder.Services.AddHttpClient();
+builder.Services.AddHttpClient("Identity", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["IdentityBaseUrl"]!);
+});
 builder.Services.AddSingleton<TokenProvider>();
 builder.Services.AddScoped<IMachineApiService, StubMachineApiService>();
 builder.Services.AddScoped<AuthenticationStateProvider, StateProvider>();
@@ -54,7 +60,9 @@ app.UseAuthorization();
 app.UseAntiforgery();
 
 app.MapStaticAssets();
+app.MapControllers();
 app.MapRazorComponents<App>()
+    .AddInteractiveServerRenderMode()
     .AddInteractiveWebAssemblyRenderMode()
     .AddAdditionalAssemblies(typeof(MachinePark.Client._Imports).Assembly);
 

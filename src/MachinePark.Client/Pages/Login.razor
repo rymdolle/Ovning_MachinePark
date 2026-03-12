@@ -2,8 +2,8 @@
 @using Microsoft.AspNetCore.WebUtilities
 @using System.ComponentModel.DataAnnotations
 @using MachinePark.Client.Services
-@inject AuthenticationStateProvider AuthenticationStateProvider
 @inject NavigationManager Navigation
+@inject AuthService AuthService
 
 <PageTitle>Login</PageTitle>
 
@@ -25,8 +25,15 @@
                     </a>
                 </Authorized>
                 <NotAuthorized>
-                    <EditForm Model="_model" OnValidSubmit="SignIn">
-                        <DataAnnotationsValidator />
+                    @if (!string.IsNullOrEmpty(_errorMessage))
+                    {
+                        <div class="alert alert-danger py-2" role="alert">
+                            <i class="bi bi-exclamation-circle me-2"></i>@_errorMessage
+                        </div>
+                    }
+
+                    <EditForm Enhance Model="_model" OnValidSubmit="SignIn" FormName="loginForm">
+                        <DataAnnotationsValidator/>
                         <div class="mb-3">
                             <label class="form-label" for="username">Username</label>
                             <InputText id="username"
@@ -34,6 +41,15 @@
                                        placeholder="Enter username"
                                        @bind-Value="_model.Username" />
                             <ValidationMessage For="@(() => _model.Username)" class="invalid-feedback d-block" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="password">Password</label>
+                            <InputText id="password"
+                                       type="password"
+                                       class="form-control"
+                                       placeholder="Enter password"
+                                       @bind-Value="_model.Password"/>
+                            <ValidationMessage For="@(() => _model.Password)" class="invalid-feedback d-block" />
                         </div>
                         <button type="submit" class="btn btn-primary w-100">
                             <i class="bi bi-box-arrow-in-right me-2"></i>Sign in
@@ -47,29 +63,30 @@
 
 @code {
     private readonly LoginModel _model = new();
-    private string _returnUrl = "/";
+    private string _errorMessage = string.Empty;
 
     private class LoginModel
     {
         [Required(ErrorMessage = "Username cannot be empty.")]
         public string Username { get; set; } = string.Empty;
+        [Required(ErrorMessage = "Password cannot be empty.")]
+        public string Password { get; set; } = string.Empty;
     }
 
-    protected override void OnInitialized()
+    private async Task SignIn()
     {
-        var uri = Navigation.ToAbsoluteUri(Navigation.Uri);
-        if (QueryHelpers.ParseQuery(uri.Query).TryGetValue("returnUrl", out var returnUrl))
+        if (await AuthService.Login(_model.Username, _model.Password))
         {
-            _returnUrl = returnUrl.ToString();
+            var uri = Navigation.ToAbsoluteUri(Navigation.Uri);
+            var returnUrl = QueryHelpers.ParseQuery(uri.Query)
+                .GetValueOrDefault("returnUrl")
+                .FirstOrDefault();
+            Navigation.NavigateTo(returnUrl ?? "/");
         }
-    }
-
-    private void SignIn()
-    {
-        if (AuthenticationStateProvider is AuthService provider)
+        else
         {
-            provider.AuthenticateUser(_model.Username);
-            Navigation.NavigateTo(_returnUrl);
+            _model.Password = string.Empty;
+            _errorMessage = "Invalid username or password.";
         }
     }
 }

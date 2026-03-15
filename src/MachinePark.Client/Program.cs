@@ -17,8 +17,7 @@ builder.Services.AddHttpClient<IMachineApiService, MachineApiService>(client =>
 .AddHttpMessageHandler<TokenProvider>()
 .AddHttpMessageHandler<TokenRefreshHandler>();
 
-// Named client pointing at the host origin for /auth/me
-builder.Services.AddHttpClient("Host", client =>
+builder.Services.AddHttpClient<IHostApiService, HostApiService>(client =>
 {
     client.BaseAddress = new Uri(builder.HostEnvironment.BaseAddress);
 });

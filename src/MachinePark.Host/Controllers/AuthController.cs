@@ -1,6 +1,6 @@
-using System.Net.Http.Headers;
 using System.Security.Claims;
-using System.Text.Json.Serialization;
+using MachinePark.Client.Dto;
+using MachinePark.Host.Interfaces;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -10,22 +10,17 @@ namespace MachinePark.Host.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public class AuthController(IHttpClientFactory httpClientFactory, ILogger<AuthController> logger) : ControllerBase
+public class AuthController(ILogger<AuthController> logger, IAuthApiService authApiService) : ControllerBase
 {
     private const string AccessTokenCookieName = "access_token";
     private const string RefreshTokenCookieName = "refresh_token";
-    private readonly HttpClient _client = httpClientFactory.CreateClient("Identity");
 
     [HttpPost("login")]
     public async Task<IActionResult> Login([FromForm] LoginRequest request)
     {
         var returnUrl = request.ReturnUrl ?? "/";
 
-        var response = await _client.PostAsJsonAsync("api/v1/auth/token", new
-        {
-            username = request.Username,
-            password = request.Password,
-        });
+        var response = await authApiService.Login(request.Username, request.Password);
 
         var errorUrl = $"/login?error=invalid_credentials&returnUrl={Uri.EscapeDataString(returnUrl)}";
         if (!response.IsSuccessStatusCode)
@@ -61,7 +56,7 @@ public class AuthController(IHttpClientFactory httpClientFactory, ILogger<AuthCo
         if (token is null)
             return Unauthorized();
 
-        if (!await VerifyTokenAsync(token))
+        if (!await authApiService.VerifyTokenAsync(token))
         {
             // Token is invalid so attempt to refresh so the client don't
             // have to handle this case on its first load
@@ -69,7 +64,7 @@ public class AuthController(IHttpClientFactory httpClientFactory, ILogger<AuthCo
             var refreshToken = Request.Cookies[RefreshTokenCookieName];
             if (refreshToken is null)
                 return Unauthorized();
-            var response = await RefreshTokenAsync(refreshToken);
+            var response = await authApiService.RefreshTokenAsync(refreshToken);
             if (response is null)
                 return Unauthorized();
             token = response.Token;
@@ -97,32 +92,12 @@ public class AuthController(IHttpClientFactory httpClientFactory, ILogger<AuthCo
         if (token is null)
             return Unauthorized();
 
-        var tokenResponse = await RefreshTokenAsync(token);
-        if (tokenResponse is null)
+        var response = await authApiService.RefreshTokenAsync(token);
+        if (response is null)
             return Unauthorized();
 
-        SetTokenCookies(tokenResponse);
-        return Ok(new { Token = tokenResponse.Token });
-    }
-
-    private async Task<bool> VerifyTokenAsync(string token)
-    {
-        logger.LogTrace("Verifying token");
-        var request = new HttpRequestMessage(HttpMethod.Get, "api/v1/auth/verify");
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-        var response = await _client.SendAsync(request);
-        return response.IsSuccessStatusCode;
-    }
-
-    private async Task<TokenResponse?> RefreshTokenAsync(string refreshToken)
-    {
-        logger.LogTrace("Refreshing token");
-        var response = await _client.PostAsJsonAsync("api/v1/auth/token/refresh", new { Token = refreshToken });
-
-        if (!response.IsSuccessStatusCode)
-            return null;
-
-        return await response.Content.ReadFromJsonAsync<TokenResponse>();
+        SetTokenCookies(response);
+        return Ok(new RefreshTokenResponse(response.Token));
     }
 
     private void SetTokenCookies(TokenResponse response)
@@ -139,14 +114,4 @@ public class AuthController(IHttpClientFactory httpClientFactory, ILogger<AuthCo
         Response.Cookies.Append(RefreshTokenCookieName, response.RefreshToken, options);
     }
 
-    private record TokenResponse
-    {
-        public required string Token { get; set; }
-
-        [JsonPropertyName("refresh_token")]
-        public required string RefreshToken { get; set; }
-    }
-
-    private record MeResponse(string Username, string Token);
 }
-public record LoginRequest(string Username, string Password, string? ReturnUrl = null);

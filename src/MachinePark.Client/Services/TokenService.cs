@@ -1,12 +1,13 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Claims;
+using MachinePark.Client.Dto;
+using MachinePark.Client.Interfaces;
 
 namespace MachinePark.Client.Services;
 
-public class TokenService(IHttpClientFactory factory, AuthService authService)
+public class TokenService(IHostApiService hostService, AuthService authService)
 {
-    private readonly HttpClient _client = factory.CreateClient("Host");
     private readonly SemaphoreSlim _refreshLock = new(1, 1);
     private Task<string?>? _refreshToken;
     private string? AccessToken { get; set; }
@@ -15,7 +16,7 @@ public class TokenService(IHttpClientFactory factory, AuthService authService)
     {
         try
         {
-            var me = await _client.GetFromJsonAsync<MeResponse>("auth/me");
+            var me = await hostService.GetMeAsync();
             if (me is null) return;
 
             AccessToken = me.Token;
@@ -62,7 +63,7 @@ public class TokenService(IHttpClientFactory factory, AuthService authService)
 
     private async Task<string?> PerformRefreshAsync(CancellationToken ct)
     {
-        var response = await _client.PostAsync("auth/refresh", null, ct);
+        var response = await hostService.RefreshTokenAsync(ct);
         if (response.StatusCode == HttpStatusCode.Unauthorized)
             return null;
 
@@ -75,7 +76,4 @@ public class TokenService(IHttpClientFactory factory, AuthService authService)
         AccessToken = body.Token;
         return AccessToken;
     }
-
-    private record MeResponse(string Username, string Token);
-    private record RefreshTokenResponse(string Token);
 }

@@ -1,6 +1,7 @@
 using MachinePark.Client.Interfaces;
 using MachinePark.Client.Services;
 using MachinePark.Host.Components;
+using MachinePark.Host.Interfaces;
 using MachinePark.Host.Services;
 using Microsoft.AspNetCore.Authentication.Cookies;
 
@@ -25,7 +26,7 @@ builder.Services.AddRazorComponents()
 
 builder.Services.AddControllers();
 
-builder.Services.AddHttpClient("Identity", client =>
+builder.Services.AddHttpClient<IAuthApiService, AuthApiService>(client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["IdentityBaseUrl"]!);
 });

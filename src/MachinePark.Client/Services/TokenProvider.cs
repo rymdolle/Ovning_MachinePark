@@ -1,16 +1,16 @@
+using System.Net;
 using System.Net.Http.Headers;
 
 namespace MachinePark.Client.Services;
 
-public class TokenProvider : DelegatingHandler
+public class TokenProvider(TokenService tokenService) : DelegatingHandler
 {
-    public string? AccessToken { get; set; }
-
-    public void ClearToken() => AccessToken = null;
-
-    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+    protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
     {
-        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", AccessToken);
-        return base.SendAsync(request, ct);
+        var accessToken = await tokenService.GetAccessTokenAsync(ct);
+        if (accessToken is null)
+            return new HttpResponseMessage(HttpStatusCode.Unauthorized);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        return await base.SendAsync(request, ct);
     }
 }
